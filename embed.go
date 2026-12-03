@@ -14,7 +14,7 @@ import (
 var generated embed.FS
 
 // Targets are the generated backend directories.
-var Targets = []string{"glsl330", "gles300", "spirv", "msl", "hlsl"}
+var Targets = []string{"glsl330", "gles300", "spirv", "msl", "hlsl", "dxil"}
 
 // Read returns one generated artifact, for example
 // Read("spirv", "sdf.frag.spv").

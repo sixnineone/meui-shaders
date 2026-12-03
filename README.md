@@ -15,7 +15,8 @@ Targets:
 | `generated/gles300` | OpenGL ES 3.0 |
 | `generated/spirv` | Vulkan |
 | `generated/msl` | Metal (macOS/iOS) |
-| `generated/hlsl` | Direct3D (DXBC/DXIL via DXC/SDL_shadercross) |
+| `generated/hlsl` | Direct3D HLSL (DXBC/DXIL via DXC/SDL_shadercross) |
+| `generated/dxil` | Direct3D 12 DXIL (naga, experimental) |
 
 The compiler uses [`gogpu/naga`](https://github.com/gogpu/naga), a pure Go WGSL
 compiler. It is a **build-time** dependency; applications embed the generated

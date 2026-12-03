@@ -20,6 +20,8 @@ func TestEverySourceHasEveryTarget(t *testing.T) {
 				name += ".metal"
 			case "hlsl":
 				name += ".hlsl"
+			case "dxil":
+				name += ".dxil"
 			default:
 				name += ".glsl"
 			}

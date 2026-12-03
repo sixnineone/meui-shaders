@@ -15,6 +15,7 @@ import (
 
 	"github.com/gogpu/naga"
 	"github.com/gogpu/naga/backend"
+	"github.com/gogpu/naga/dxil"
 	"github.com/gogpu/naga/glsl"
 	"github.com/gogpu/naga/hlsl"
 	"github.com/gogpu/naga/ir"
@@ -89,6 +90,9 @@ func run(src, out string) error {
 			return err
 		}
 		if err := writeHLSL(out, module, name, stage, entry); err != nil {
+			return err
+		}
+		if err := writeDXIL(out, module, name, stage, entry); err != nil {
 			return err
 		}
 		_ = sel
@@ -176,6 +180,19 @@ func writeHLSL(out string, m *ir.Module, name string, stage ir.ShaderStage, entr
 		return fmt.Errorf("%s hlsl: %w", name, err)
 	}
 	return os.WriteFile(filepath.Join(dir, name+".hlsl"), []byte(code), 0o644)
+}
+
+func writeDXIL(out string, m *ir.Module, name string, stage ir.ShaderStage, entry string) error {
+	dir := filepath.Join(out, "dxil")
+	if err := ensure(dir); err != nil {
+		return err
+	}
+	opt := dxil.Options{EntryPoint: &backend.EntryPointSelector{Stage: stage, Name: entry}}
+	bin, _, err := dxil.Compile(m, opt)
+	if err != nil {
+		return fmt.Errorf("%s dxil: %w", name, err)
+	}
+	return os.WriteFile(filepath.Join(dir, name+".dxil"), bin, 0o644)
 }
 
 var _ = naga.Compile
