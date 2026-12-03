@@ -38,7 +38,7 @@ struct VsOut {
     vec4 grad;
     vec4 fragGradBz;
 };
-layout(std140) uniform Uniforms_block_0Vertex { Uniforms _group_2_binding_0_vs; };
+layout(std140) uniform Uniforms_block_0Vertex { Uniforms _group_1_binding_0_vs; };
 
 layout(location = 0) in vec2 _p2vs_location0;
 layout(location = 1) in vec2 _p2vs_location1;
@@ -75,9 +75,9 @@ void main() {
     out_.uvUnitAa = vec4(in_.uv, in_.texUnit, in_.aa);
     out_.clipRangeGradA = vec4(in_.clipRange, in_.gradA.xy);
     out_.grad = vec4(in_.gradA.zw, in_.gradB.xy);
-    float _e40 = _group_2_binding_0_vs.screenSize.y;
+    float _e40 = _group_1_binding_0_vs.screenSize.y;
     out_.fragGradBz = vec4(in_.pos.x, (_e40 - in_.pos.y), in_.gradB.z, 0.0);
-    vec2 _e51 = _group_2_binding_0_vs.screenSize;
+    vec2 _e51 = _group_1_binding_0_vs.screenSize;
     vec2 ndc = (in_.pos / _e51);
     out_.position = vec4(((ndc.x * 2.0) - 1.0), (1.0 - (ndc.y * 2.0)), 0.0, 1.0);
     VsOut _e67 = out_;

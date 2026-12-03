@@ -19,7 +19,7 @@ struct VsOut {
     vec2 clipMax;
     vec2 fragPos;
 };
-layout(std140) uniform Uniforms_block_0Vertex { Uniforms _group_2_binding_0_vs; };
+layout(std140) uniform Uniforms_block_0Vertex { Uniforms _group_1_binding_0_vs; };
 
 layout(location = 0) in vec2 _p2vs_location0;
 layout(location = 1) in vec2 _p2vs_location1;
@@ -39,9 +39,9 @@ void main() {
     out_.color = in_.color;
     out_.clipMin = in_.clipMin;
     out_.clipMax = in_.clipMax;
-    float _e16 = _group_2_binding_0_vs.screenSize.y;
+    float _e16 = _group_1_binding_0_vs.screenSize.y;
     out_.fragPos = vec2(in_.pos.x, (_e16 - in_.pos.y));
-    vec2 _e24 = _group_2_binding_0_vs.screenSize;
+    vec2 _e24 = _group_1_binding_0_vs.screenSize;
     vec2 ndc = (in_.pos / _e24);
     out_.position = vec4(((ndc.x * 2.0) - 1.0), (1.0 - (ndc.y * 2.0)), 0.0, 1.0);
     VsOut _e40 = out_;

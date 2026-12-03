@@ -7,7 +7,7 @@ struct Uniforms {
     _pad: u32,
 };
 
-@group(2) @binding(0) var<uniform> u: Uniforms;
+@group(3) @binding(0) var<uniform> u: Uniforms;
 
 @fragment
 fn fs_main(@location(0) local: vec2f) -> @location(0) vec4f {

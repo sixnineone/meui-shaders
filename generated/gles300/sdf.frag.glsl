@@ -19,9 +19,9 @@ struct FsIn {
     vec4 grad;
     vec4 fragGradBz;
 };
-layout(std140) uniform Uniforms_block_0Fragment { Uniforms _group_2_binding_0_fs; };
+layout(std140) uniform Uniforms_block_0Fragment { Uniforms _group_3_binding_0_fs; };
 
-uniform highp sampler2DArray _group_0_binding_0_fs;
+uniform highp sampler2DArray _group_2_binding_0_fs;
 
 smooth in vec4 _vs2fs_location0;
 smooth in vec4 _vs2fs_location1;
@@ -34,7 +34,7 @@ smooth in vec4 _vs2fs_location7;
 layout(location = 0) out vec4 _fs2p_location0;
 
 vec4 sampleUnit(float unit, vec2 uv) {
-    vec4 _e8 = textureLod(_group_0_binding_0_fs, vec3(uv, int((unit + 0.5))), 0.0);
+    vec4 _e8 = textureLod(_group_2_binding_0_fs, vec3(uv, int((unit + 0.5))), 0.0);
     return _e8;
 }
 
@@ -108,7 +108,7 @@ void main() {
     float mode_1 = in_.params.w;
     vec2 clipMin = in_.clipRect.xy;
     vec2 clipMax = in_.clipRect.zw;
-    float _e22 = _group_2_binding_0_fs.clipEnabled;
+    float _e22 = _group_3_binding_0_fs.clipEnabled;
     if ((_e22 > 0.5)) {
         if (!((fragPos_2.x < clipMin.x))) {
             local = (fragPos_2.x >= clipMax.x);
@@ -151,7 +151,7 @@ void main() {
                     break;
                 }
                 uint _e71 = i;
-                vec4 pl = _group_2_binding_0_fs.clipPlanes[min(uint((base + _e71)), 23u)];
+                vec4 pl = _group_3_binding_0_fs.clipPlanes[min(uint((base + _e71)), 23u)];
                 if (((dot(pl.xy, fragPos_2) + pl.z) < 0.0)) {
                     discard;
                 }

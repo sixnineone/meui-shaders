@@ -16,9 +16,9 @@ struct FsIn {
     vec2 fragPos;
     vec4 position;
 };
-layout(std140) uniform Uniforms_block_0Fragment { Uniforms _group_2_binding_0_fs; };
+layout(std140) uniform Uniforms_block_0Fragment { Uniforms _group_3_binding_0_fs; };
 
-uniform highp sampler2D _group_0_binding_0_fs;
+uniform highp sampler2D _group_2_binding_0_fs;
 
 smooth in vec2 _vs2fs_location0;
 smooth in vec4 _vs2fs_location1;
@@ -33,7 +33,7 @@ void main() {
     bool local_1 = false;
     bool local_2 = false;
     bool local_3 = false;
-    float _e3 = _group_2_binding_0_fs.clipEnabled;
+    float _e3 = _group_3_binding_0_fs.clipEnabled;
     if ((_e3 > 0.5)) {
         if (!((in_.fragPos.x < in_.clipMin.x))) {
             local_1 = (in_.fragPos.x >= in_.clipMax.x);
@@ -61,7 +61,7 @@ void main() {
     if (_e44) {
         discard;
     }
-    vec4 t = texture(_group_0_binding_0_fs, vec2(in_.uv));
+    vec4 t = texture(_group_2_binding_0_fs, vec2(in_.uv));
     vec3 m = t.xyz;
     float a = ((((m.x + m.y) + m.z) / 3.0) * in_.color.w);
     _fs2p_location0 = vec4(((in_.color.xyz * m) * in_.color.w), a);

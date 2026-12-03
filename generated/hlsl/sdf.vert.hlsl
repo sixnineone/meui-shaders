@@ -36,7 +36,7 @@ struct VsOut {
     float4 fragGradBz : LOC7;
 };
 
-cbuffer u : register(b0, space2) { Uniforms u; }
+cbuffer u : register(b0, space1) { Uniforms u; }
 
 struct VertexOutput_vs_main {
     float4 localHalf : LOC0;

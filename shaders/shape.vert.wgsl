@@ -4,7 +4,7 @@ struct Uniforms {
     _pad: f32,
 };
 
-@group(2) @binding(0) var<uniform> u: Uniforms;
+@group(1) @binding(0) var<uniform> u: Uniforms;
 
 struct VsIn {
     @location(0) center: vec2f,

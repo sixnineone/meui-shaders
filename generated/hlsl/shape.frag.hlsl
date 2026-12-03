@@ -13,7 +13,7 @@ struct FsIn {
     float2 fragPos : LOC5;
 };
 
-cbuffer u : register(b0, space2) { Uniforms u; }
+cbuffer u : register(b0, space3) { Uniforms u; }
 
 struct FragmentInput_fs_main {
     float2 local_4 : LOC0;
