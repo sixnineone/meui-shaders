@@ -6,6 +6,8 @@ rect.frag fragment
 rect.vert vertex
 sdf.frag fragment
 sdf.vert vertex
+shape.frag fragment
+shape.vert vertex
 text.frag fragment
 text.vert vertex
 tri.frag fragment

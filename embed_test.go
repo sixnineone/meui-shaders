@@ -9,6 +9,7 @@ func TestEverySourceHasEveryTarget(t *testing.T) {
 		"blur.vert", "blur.frag",
 		"rect.vert", "rect.frag",
 		"sdf.vert", "sdf.frag",
+		"shape.vert", "shape.frag",
 	}
 	for _, src := range sources {
 		for _, target := range Targets {

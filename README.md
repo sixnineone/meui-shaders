@@ -28,6 +28,7 @@ Current pipelines:
 - `text` — glyph atlas and image quads
 - `blur` — separable 7-tap blur
 - `rect` — immediate rectangle/gradient
+- `shape` — simple rect/circle SDF batch
 
 The SDF/shape pipeline is still in GLSL under `mobilegles`; it needs the
 texture-binding redesign described in
