@@ -1,0 +1,10 @@
+module github.com/sixnineone/meui-shaders
+
+blur.frag fragment
+blur.vert vertex
+rect.frag fragment
+rect.vert vertex
+text.frag fragment
+text.vert vertex
+tri.frag fragment
+tri.vert vertex
