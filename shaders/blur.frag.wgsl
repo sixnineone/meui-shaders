@@ -3,9 +3,9 @@ struct Uniforms {
     pixelSize: vec2f,
 };
 
-@group(0) @binding(0) var<uniform> u: Uniforms;
-@group(1) @binding(0) var tex: texture_2d<f32>;
-@group(1) @binding(1) var samp: sampler;
+@group(2) @binding(0) var<uniform> u: Uniforms;
+@group(0) @binding(0) var tex: texture_2d<f32>;
+@group(0) @binding(1) var samp: sampler;
 
 @fragment
 fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {

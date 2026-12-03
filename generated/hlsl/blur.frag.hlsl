@@ -3,12 +3,12 @@ struct Uniforms {
     float2 pixelSize;
 };
 
-cbuffer u : register(b0) { Uniforms u; }
-Texture2D<float4> tex : register(t0, space1);
+cbuffer u : register(b0, space2) { Uniforms u; }
+Texture2D<float4> tex : register(t0);
 SamplerState nagaSamplerHeap[2048]: register(s0, space0);
 SamplerComparisonState nagaComparisonSamplerHeap[2048]: register(s0, space1);
-StructuredBuffer<uint> nagaGroup1SamplerIndexArray : register(t1, space255);
-static const SamplerState samp = nagaSamplerHeap[nagaGroup1SamplerIndexArray[1]];
+StructuredBuffer<uint> nagaGroup0SamplerIndexArray : register(t0, space255);
+static const SamplerState samp = nagaSamplerHeap[nagaGroup0SamplerIndexArray[1]];
 
 struct FragmentInput_fs_main {
     float2 uv_1 : LOC0;

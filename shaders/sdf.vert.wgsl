@@ -5,7 +5,7 @@ struct Uniforms {
     clipPlanes: array<vec4f, 24>,
 };
 
-@group(0) @binding(0) var<uniform> u: Uniforms;
+@group(2) @binding(0) var<uniform> u: Uniforms;
 
 struct VsIn {
     @location(0) pos: vec2f,

@@ -7,7 +7,7 @@ struct Uniforms {
     uint _pad;
 };
 
-cbuffer u : register(b0) { Uniforms u; }
+cbuffer u : register(b0, space2) { Uniforms u; }
 
 struct FragmentInput_fs_main {
     float2 local_1 : LOC0;
