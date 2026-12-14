@@ -1,8 +1,9 @@
 struct Uniforms {
     screenSize: vec2f,
     clipEnabled: f32,
-    _pad: f32,
+    hasMatrix: f32,
     clipPlanes: array<vec4f, 24>,
+    colorMatrix: array<vec4f, 5>,
 };
 
 @group(3) @binding(0) var<uniform> u: Uniforms;
@@ -98,7 +99,18 @@ fn fs_main(in: FsIn) -> @location(0) vec4f {
             return vec4f(in.color.rgb * m * in.color.a, a);
         }
         if (mode < 2.5) {
-            return sampleUnit(in.uvUnitAa.z, in.uvUnitAa.xy) * in.color;
+            var img = sampleUnit(in.uvUnitAa.z, in.uvUnitAa.xy) * in.color;
+            if (u.hasMatrix > 0.5) {
+                let invA = 1.0 / max(img.a, 1e-4);
+                let straight = vec4f(select(vec3f(0.0), img.rgb * invA, img.a > 1e-4), img.a);
+                let f = vec4f(
+                    clamp(dot(u.colorMatrix[0], straight) + u.colorMatrix[4].x, 0.0, 1.0),
+                    clamp(dot(u.colorMatrix[1], straight) + u.colorMatrix[4].y, 0.0, 1.0),
+                    clamp(dot(u.colorMatrix[2], straight) + u.colorMatrix[4].z, 0.0, 1.0),
+                    clamp(dot(u.colorMatrix[3], straight) + u.colorMatrix[4].w, 0.0, 1.0));
+                img = vec4f(f.rgb * f.a, f.a);
+            }
+            return img;
         }
         let bary = vec3f(in.localHalf.xy, in.localHalf.z);
         let fw = fwidth(bary);

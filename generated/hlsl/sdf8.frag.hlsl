@@ -1,8 +1,9 @@
 struct Uniforms {
     float2 screenSize;
     float clipEnabled;
-    float _pad;
+    float hasMatrix;
     float4 clipPlanes[24];
+    float4 colorMatrix[5];
 };
 
 struct FsIn {
@@ -146,6 +147,7 @@ float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
     bool local_1 = (bool)0;
     bool local_2 = (bool)0;
     uint i = 0u;
+    float4 img = (float4)0;
     float3 ac = (float3)0;
     float alpha = (float)0;
 
@@ -217,7 +219,28 @@ float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
         }
         if ((mode_1 < 2.5)) {
             const float4 _e117 = sampleUnit(in_.uvUnitAa.z, in_.uvUnitAa.xy);
-            return (_e117 * in_.color);
+            img = (_e117 * in_.color);
+            float _e123 = u.hasMatrix;
+            if ((_e123 > 0.5)) {
+                float _e127 = img.w;
+                float invA = (1.0 / max(_e127, 0.0001));
+                float4 _e134 = img;
+                float _e138 = img.w;
+                float _e143 = img.w;
+                float4 straight = float4(((_e138 > 0.0001) ? (_e134.xyz * invA) : (0.0).xxx), _e143);
+                float4 _e148 = u.colorMatrix[0];
+                float _e154 = u.colorMatrix[4].x;
+                float4 _e162 = u.colorMatrix[1];
+                float _e168 = u.colorMatrix[4].y;
+                float4 _e176 = u.colorMatrix[2];
+                float _e182 = u.colorMatrix[4].z;
+                float4 _e190 = u.colorMatrix[3];
+                float _e196 = u.colorMatrix[4].w;
+                float4 f = float4(clamp((dot(_e148, straight) + _e154), 0.0, 1.0), clamp((dot(_e162, straight) + _e168), 0.0, 1.0), clamp((dot(_e176, straight) + _e182), 0.0, 1.0), clamp((dot(_e190, straight) + _e196), 0.0, 1.0));
+                img = float4((f.xyz * f.w), f.w);
+            }
+            float4 _e207 = img;
+            return _e207;
         }
         float3 bary = float3(in_.localHalf.xy, in_.localHalf.z);
         float3 fw = fwidth(bary);
@@ -226,12 +249,12 @@ float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
         if ((in_.uvUnitAa.w > 0.5)) {
             ac = clamp((px + (0.5).xxx), (0.0).xxx, (1.0).xxx);
         }
-        const float4 _e149 = baseColor(fragPos_2, gradA_2, gradB_2, in_.uvUnitAa.z, mode_1, in_.color);
-        float _e151 = ac.x;
-        float _e153 = ac.y;
-        float _e156 = ac.z;
-        float ta = (min(min(_e151, _e153), _e156) * _e149.w);
-        return float4((_e149.xyz * ta), ta);
+        const float4 _e237 = baseColor(fragPos_2, gradA_2, gradB_2, in_.uvUnitAa.z, mode_1, in_.color);
+        float _e239 = ac.x;
+        float _e241 = ac.y;
+        float _e244 = ac.z;
+        float ta = (min(min(_e239, _e241), _e244) * _e237.w);
+        return float4((_e237.xyz * ta), ta);
     }
     float2 local_6 = in_.localHalf.xy;
     float2 half_ = in_.localHalf.zw;
@@ -240,8 +263,8 @@ float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
     float strokeW = in_.params.z;
     float2 q = (abs(local_6) - (half_ - (radius).xx));
     float d_2 = ((length(max(q, (0.0).xx)) + min(max(q.x, q.y), 0.0)) - radius);
-    float _e188 = fwidth(d_2);
-    float aa = ((in_.uvUnitAa.w > 0.5) ? max(_e188, 1e-05) : 1e-05);
+    float _e276 = fwidth(d_2);
+    float aa = ((in_.uvUnitAa.w > 0.5) ? max(_e276, 1e-05) : 1e-05);
     if ((style < 0.5)) {
         alpha = clamp((0.5 - (d_2 / aa)), 0.0, 1.0);
     } else {
@@ -261,8 +284,8 @@ float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
             }
         }
     }
-    const float4 _e252 = baseColor(fragPos_2, gradA_2, gradB_2, in_.uvUnitAa.z, mode_1, in_.color);
-    float _e254 = alpha;
-    float a_3 = (_e252.w * _e254);
-    return float4((_e252.xyz * a_3), a_3);
+    const float4 _e340 = baseColor(fragPos_2, gradA_2, gradB_2, in_.uvUnitAa.z, mode_1, in_.color);
+    float _e342 = alpha;
+    float a_3 = (_e340.w * _e342);
+    return float4((_e340.xyz * a_3), a_3);
 }
