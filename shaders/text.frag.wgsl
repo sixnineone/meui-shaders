@@ -1,7 +1,8 @@
 struct Uniforms {
     screenSize: vec2f,
     clipEnabled: f32,
-    _pad: f32,
+    hasMatrix: f32,
+    colorMatrix: array<vec4f, 5>,
 };
 
 @group(3) @binding(0) var<uniform> u: Uniforms;
@@ -17,6 +18,15 @@ struct FsIn {
     @builtin(position) position: vec4f,
 };
 
+fn applyColorMatrix(c: vec4f) -> vec4f {
+    // 4x5 matrix in straight-alpha space; offsets in rows w component.
+    let r = dot(u.colorMatrix[0], c) + u.colorMatrix[4].x;
+    let g = dot(u.colorMatrix[1], c) + u.colorMatrix[4].y;
+    let b = dot(u.colorMatrix[2], c) + u.colorMatrix[4].z;
+    let a = dot(u.colorMatrix[3], c) + u.colorMatrix[4].w;
+    return vec4f(clamp(r, 0.0, 1.0), clamp(g, 0.0, 1.0), clamp(b, 0.0, 1.0), clamp(a, 0.0, 1.0));
+}
+
 @fragment
 fn fs_main(in: FsIn) -> @location(0) vec4f {
     if (u.clipEnabled > 0.5 &&
@@ -25,6 +35,16 @@ fn fs_main(in: FsIn) -> @location(0) vec4f {
         discard;
     }
     let t = textureSample(tex, samp, in.uv);
+    if (u.hasMatrix > 0.5) {
+        // Glyph coverage path is unaffected conceptually (coverage is
+        // not colour); the matrix transforms the premultiplied texel
+        // in straight space, then vertex tint applies as before.
+        let invA = 1.0 / max(t.a, 1e-4);
+        let straightRGB = select(vec3f(0.0), t.rgb * invA, t.a > 1e-4);
+        let straight = vec4f(straightRGB, t.a);
+        let filtered = applyColorMatrix(straight) * vec4f(t.a, t.a, t.a, 1.0);
+        return filtered * in.color;
+    }
     // Glyph atlas stores per-channel coverage; image textures are already
     // premultiplied. The pipeline selects one path with a specialization
     // constant in the integrated renderer.
