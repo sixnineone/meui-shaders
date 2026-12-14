@@ -6,7 +6,8 @@ precision highp int;
 struct Uniforms {
     vec2 screenSize;
     float clipEnabled;
-    float _pad;
+    float hasMatrix;
+    vec4 colorMatrix[5];
 };
 struct FsIn {
     vec2 uv;
@@ -26,6 +27,22 @@ smooth in vec2 _vs2fs_location2;
 smooth in vec2 _vs2fs_location3;
 smooth in vec2 _vs2fs_location4;
 layout(location = 0) out vec4 _fs2p_location0;
+
+vec4 applyColorMatrix(vec4 c) {
+    vec4 _e4 = _group_3_binding_0_fs.colorMatrix[0];
+    float _e10 = _group_3_binding_0_fs.colorMatrix[4].x;
+    float r = (dot(_e4, c) + _e10);
+    vec4 _e15 = _group_3_binding_0_fs.colorMatrix[1];
+    float _e21 = _group_3_binding_0_fs.colorMatrix[4].y;
+    float g = (dot(_e15, c) + _e21);
+    vec4 _e26 = _group_3_binding_0_fs.colorMatrix[2];
+    float _e32 = _group_3_binding_0_fs.colorMatrix[4].z;
+    float b = (dot(_e26, c) + _e32);
+    vec4 _e37 = _group_3_binding_0_fs.colorMatrix[3];
+    float _e43 = _group_3_binding_0_fs.colorMatrix[4].w;
+    float a = (dot(_e37, c) + _e43);
+    return vec4(clamp(r, 0.0, 1.0), clamp(g, 0.0, 1.0), clamp(b, 0.0, 1.0), clamp(a, 0.0, 1.0));
+}
 
 void main() {
     FsIn in_ = FsIn(_vs2fs_location0, _vs2fs_location1, _vs2fs_location2, _vs2fs_location3, _vs2fs_location4, gl_FragCoord);
@@ -62,9 +79,19 @@ void main() {
         discard;
     }
     vec4 t = texture(_group_2_binding_0_fs, vec2(in_.uv));
+    float _e51 = _group_3_binding_0_fs.hasMatrix;
+    if ((_e51 > 0.5)) {
+        float invA = (1.0 / max(t.w, 0.0001));
+        vec3 straightRGB = ((t.w > 0.0001) ? (t.xyz * invA) : vec3(0.0));
+        vec4 straight = vec4(straightRGB, t.w);
+        vec4 _e69 = applyColorMatrix(straight);
+        vec4 filtered = (_e69 * vec4(t.w, t.w, t.w, 1.0));
+        _fs2p_location0 = (filtered * in_.color);
+        return;
+    }
     vec3 m = t.xyz;
-    float a = ((((m.x + m.y) + m.z) / 3.0) * in_.color.w);
-    _fs2p_location0 = vec4(((in_.color.xyz * m) * in_.color.w), a);
+    float a_1 = ((((m.x + m.y) + m.z) / 3.0) * in_.color.w);
+    _fs2p_location0 = vec4(((in_.color.xyz * m) * in_.color.w), a_1);
     return;
 }
 

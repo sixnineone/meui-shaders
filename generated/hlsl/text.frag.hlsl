@@ -1,7 +1,8 @@
 struct Uniforms {
     float2 screenSize;
     float clipEnabled;
-    float _pad;
+    float hasMatrix;
+    float4 colorMatrix[5];
 };
 
 struct FsIn {
@@ -28,6 +29,23 @@ struct FragmentInput_fs_main {
     float2 fragPos : LOC4;
     float4 position : SV_Position;
 };
+
+float4 applyColorMatrix(float4 c)
+{
+    float4 _e4 = u.colorMatrix[0];
+    float _e10 = u.colorMatrix[4].x;
+    float r = (dot(_e4, c) + _e10);
+    float4 _e15 = u.colorMatrix[1];
+    float _e21 = u.colorMatrix[4].y;
+    float g = (dot(_e15, c) + _e21);
+    float4 _e26 = u.colorMatrix[2];
+    float _e32 = u.colorMatrix[4].z;
+    float b = (dot(_e26, c) + _e32);
+    float4 _e37 = u.colorMatrix[3];
+    float _e43 = u.colorMatrix[4].w;
+    float a = (dot(_e37, c) + _e43);
+    return float4(clamp(r, 0.0, 1.0), clamp(g, 0.0, 1.0), clamp(b, 0.0, 1.0), clamp(a, 0.0, 1.0));
+}
 
 float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
 {
@@ -66,7 +84,16 @@ float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
         discard;
     }
     float4 t = tex.Sample(samp, in_.uv);
+    float _e51 = u.hasMatrix;
+    if ((_e51 > 0.5)) {
+        float invA = (1.0 / max(t.w, 0.0001));
+        float3 straightRGB = ((t.w > 0.0001) ? (t.xyz * invA) : (0.0).xxx);
+        float4 straight = float4(straightRGB, t.w);
+        const float4 _e69 = applyColorMatrix(straight);
+        float4 filtered = (_e69 * float4(t.w, t.w, t.w, 1.0));
+        return (filtered * in_.color);
+    }
     float3 m = t.xyz;
-    float a = ((((m.x + m.y) + m.z) / 3.0) * in_.color.w);
-    return float4(((in_.color.xyz * m) * in_.color.w), a);
+    float a_1 = ((((m.x + m.y) + m.z) / 3.0) * in_.color.w);
+    return float4(((in_.color.xyz * m) * in_.color.w), a_1);
 }
