@@ -7,11 +7,15 @@ using metal::uint;
 struct type_3 {
     metal::float4 inner[24];
 };
+struct type_4 {
+    metal::float4 inner[5];
+};
 struct Uniforms {
     metal::float2 screenSize;
     float clipEnabled;
-    float _pad;
+    float hasMatrix;
     type_3 clipPlanes;
+    type_4 colorMatrix;
 };
 struct FsIn {
     metal::float4 localHalf;
@@ -181,6 +185,7 @@ fragment fs_mainOutput fs_main(
     bool local_1 = {};
     bool local_2 = {};
     uint i = 0u;
+    metal::float4 img = {};
     metal::float3 ac = {};
     float alpha = {};
     metal::float2 fragPos_2 = in.fragGradBz.xy;
@@ -251,7 +256,28 @@ fragment fs_mainOutput fs_main(
         }
         if (mode_1 < 2.5) {
             metal::float4 _e117 = sampleUnit(in.uvUnitAa.z, in.uvUnitAa.xy, tex0_, tex1_, tex2_, tex3_, tex4_, tex5_, tex6_, tex7_, samp);
-            return fs_mainOutput { _e117 * in.color };
+            img = _e117 * in.color;
+            float _e123 = u.hasMatrix;
+            if (_e123 > 0.5) {
+                float _e127 = img.w;
+                float invA = 1.0 / metal::max(_e127, 0.0001);
+                metal::float4 _e134 = img;
+                float _e138 = img.w;
+                float _e143 = img.w;
+                metal::float4 straight = metal::float4((_e138 > 0.0001) ? (_e134.xyz * invA) : metal::float3(0.0), _e143);
+                metal::float4 _e148 = u.colorMatrix.inner[0];
+                float _e154 = u.colorMatrix.inner[4].x;
+                metal::float4 _e162 = u.colorMatrix.inner[1];
+                float _e168 = u.colorMatrix.inner[4].y;
+                metal::float4 _e176 = u.colorMatrix.inner[2];
+                float _e182 = u.colorMatrix.inner[4].z;
+                metal::float4 _e190 = u.colorMatrix.inner[3];
+                float _e196 = u.colorMatrix.inner[4].w;
+                metal::float4 f = metal::float4(metal::clamp(metal::dot(_e148, straight) + _e154, 0.0, 1.0), metal::clamp(metal::dot(_e162, straight) + _e168, 0.0, 1.0), metal::clamp(metal::dot(_e176, straight) + _e182, 0.0, 1.0), metal::clamp(metal::dot(_e190, straight) + _e196, 0.0, 1.0));
+                img = metal::float4(f.xyz * f.w, f.w);
+            }
+            metal::float4 _e207 = img;
+            return fs_mainOutput { _e207 };
         }
         metal::float3 bary = metal::float3(in.localHalf.xy, in.localHalf.z);
         metal::float3 fw = metal::fwidth(bary);
@@ -260,12 +286,12 @@ fragment fs_mainOutput fs_main(
         if (in.uvUnitAa.w > 0.5) {
             ac = metal::clamp(px + metal::float3(0.5), metal::float3(0.0), metal::float3(1.0));
         }
-        metal::float4 _e149 = baseColor(fragPos_2, gradA_2, gradB_2, in.uvUnitAa.z, mode_1, in.color, tex0_, tex1_, tex2_, tex3_, tex4_, tex5_, tex6_, tex7_, samp);
-        float _e151 = ac.x;
-        float _e153 = ac.y;
-        float _e156 = ac.z;
-        float ta = metal::min(metal::min(_e151, _e153), _e156) * _e149.w;
-        return fs_mainOutput { metal::float4(_e149.xyz * ta, ta) };
+        metal::float4 _e237 = baseColor(fragPos_2, gradA_2, gradB_2, in.uvUnitAa.z, mode_1, in.color, tex0_, tex1_, tex2_, tex3_, tex4_, tex5_, tex6_, tex7_, samp);
+        float _e239 = ac.x;
+        float _e241 = ac.y;
+        float _e244 = ac.z;
+        float ta = metal::min(metal::min(_e239, _e241), _e244) * _e237.w;
+        return fs_mainOutput { metal::float4(_e237.xyz * ta, ta) };
     }
     metal::float2 local_6 = in.localHalf.xy;
     metal::float2 half_ = in.localHalf.zw;
@@ -274,8 +300,8 @@ fragment fs_mainOutput fs_main(
     float strokeW = in.params.z;
     metal::float2 q = metal::abs(local_6) - (half_ - metal::float2(radius));
     float d_2 = (metal::length(metal::max(q, metal::float2(0.0))) + metal::min(metal::max(q.x, q.y), 0.0)) - radius;
-    float _e188 = metal::fwidth(d_2);
-    float aa = (in.uvUnitAa.w > 0.5) ? metal::max(_e188, 0.00001) : 0.00001;
+    float _e276 = metal::fwidth(d_2);
+    float aa = (in.uvUnitAa.w > 0.5) ? metal::max(_e276, 0.00001) : 0.00001;
     if (style < 0.5) {
         alpha = metal::clamp(0.5 - (d_2 / aa), 0.0, 1.0);
     } else {
@@ -295,8 +321,8 @@ fragment fs_mainOutput fs_main(
             }
         }
     }
-    metal::float4 _e252 = baseColor(fragPos_2, gradA_2, gradB_2, in.uvUnitAa.z, mode_1, in.color, tex0_, tex1_, tex2_, tex3_, tex4_, tex5_, tex6_, tex7_, samp);
-    float _e254 = alpha;
-    float a_3 = _e252.w * _e254;
-    return fs_mainOutput { metal::float4(_e252.xyz * a_3, a_3) };
+    metal::float4 _e340 = baseColor(fragPos_2, gradA_2, gradB_2, in.uvUnitAa.z, mode_1, in.color, tex0_, tex1_, tex2_, tex3_, tex4_, tex5_, tex6_, tex7_, samp);
+    float _e342 = alpha;
+    float a_3 = _e340.w * _e342;
+    return fs_mainOutput { metal::float4(_e340.xyz * a_3, a_3) };
 }
