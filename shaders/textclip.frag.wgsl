@@ -7,7 +7,6 @@ struct Uniforms {
     clipEnabled: f32,
     hasMatrix: f32,
     colorMatrix: array<vec4f, 5>,
-    clipPlanes: array<vec4f, 24>,
 };
 
 @group(3) @binding(0) var<uniform> u: Uniforms;
@@ -37,13 +36,6 @@ fn fs_main(in: FsIn) -> @location(0) vec4f {
         if (in.fragPos.x < in.clipMin.x || in.fragPos.x >= in.clipMax.x ||
             in.fragPos.y < in.clipMin.y || in.fragPos.y >= in.clipMax.y) {
             discard;
-        }
-        let base = u32(in.clipRange.x + 0.5);
-        let count = u32(in.clipRange.y + 0.5);
-        for (var i: u32 = 0u; i < 24u; i = i + 1u) {
-            if (i >= count) { break; }
-            let pl = u.clipPlanes[base + i];
-            if (dot(pl.xy, in.fragPos) + pl.z < 0.0) { discard; }
         }
     }
     let t = textureSample(tex, samp, in.uv);

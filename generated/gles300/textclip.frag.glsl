@@ -8,7 +8,6 @@ struct Uniforms {
     float clipEnabled;
     float hasMatrix;
     vec4 colorMatrix[5];
-    vec4 clipPlanes[24];
 };
 struct FsIn {
     vec2 uv;
@@ -51,7 +50,6 @@ void main() {
     bool local = false;
     bool local_1 = false;
     bool local_2 = false;
-    uint i = 0u;
     float _e3 = _group_3_binding_0_fs.clipEnabled;
     if ((_e3 > 0.5)) {
         if (!((in_.fragPos.x < in_.clipMin.x))) {
@@ -75,41 +73,15 @@ void main() {
         if (_e40) {
             discard;
         }
-        uint base = uint((in_.clipRange.x + 0.5));
-        uint count = uint((in_.clipRange.y + 0.5));
-        bool loop_init = true;
-        while(true) {
-            if (!loop_init) {
-                uint _e71 = i;
-                i = (_e71 + 1u);
-            }
-            loop_init = false;
-            uint _e53 = i;
-            if ((_e53 < 24u)) {
-            } else {
-                break;
-            }
-            {
-                uint _e56 = i;
-                if ((_e56 >= count)) {
-                    break;
-                }
-                uint _e60 = i;
-                vec4 pl = _group_3_binding_0_fs.clipPlanes[min(uint((base + _e60)), 23u)];
-                if (((dot(pl.xy, in_.fragPos) + pl.z) < 0.0)) {
-                    discard;
-                }
-            }
-        }
     }
     vec4 t = texture(_group_2_binding_0_fs, vec2(in_.uv));
-    float _e80 = _group_3_binding_0_fs.hasMatrix;
-    if ((_e80 > 0.5)) {
+    float _e47 = _group_3_binding_0_fs.hasMatrix;
+    if ((_e47 > 0.5)) {
         float invA = (1.0 / max(t.w, 0.0001));
         vec3 straightRGB = ((t.w > 0.0001) ? (t.xyz * invA) : vec3(0.0));
         vec4 straight = vec4(straightRGB, t.w);
-        vec4 _e98 = applyColorMatrix(straight);
-        vec4 filtered = (_e98 * vec4(t.w, t.w, t.w, 1.0));
+        vec4 _e65 = applyColorMatrix(straight);
+        vec4 filtered = (_e65 * vec4(t.w, t.w, t.w, 1.0));
         _fs2p_location0 = (filtered * in_.color);
         return;
     }

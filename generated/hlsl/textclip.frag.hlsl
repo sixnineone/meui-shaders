@@ -3,7 +3,6 @@ struct Uniforms {
     float clipEnabled;
     float hasMatrix;
     float4 colorMatrix[5];
-    float4 clipPlanes[24];
 };
 
 struct FsIn {
@@ -48,17 +47,12 @@ float4 applyColorMatrix(float4 c)
     return float4(clamp(r, 0.0, 1.0), clamp(g, 0.0, 1.0), clamp(b, 0.0, 1.0), clamp(a, 0.0, 1.0));
 }
 
-uint naga_f2u32(float value) {
-    return uint(clamp(value, 0.0, 4294967000.0));
-}
-
 float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
 {
     FsIn in_ = { fragmentinput_fs_main.uv, fragmentinput_fs_main.color, fragmentinput_fs_main.clipMin, fragmentinput_fs_main.clipMax, fragmentinput_fs_main.fragPos, fragmentinput_fs_main.clipRange };
     bool local = (bool)0;
     bool local_1 = (bool)0;
     bool local_2 = (bool)0;
-    uint i = 0u;
 
     float _e3 = u.clipEnabled;
     if ((_e3 > 0.5)) {
@@ -83,44 +77,15 @@ float4 fs_main(FragmentInput_fs_main fragmentinput_fs_main) : SV_Target0
         if (_e40) {
             discard;
         }
-        uint base = naga_f2u32((in_.clipRange.x + 0.5));
-        uint count = naga_f2u32((in_.clipRange.y + 0.5));
-        uint2 loop_bound = uint2(4294967295u, 4294967295u);
-        bool loop_init = true;
-        while(true) {
-            if (all(loop_bound == uint2(0u, 0u))) { break; }
-            loop_bound -= uint2(loop_bound.y == 0u, 1u);
-            if (!loop_init) {
-                uint _e71 = i;
-                i = (_e71 + 1u);
-            }
-            loop_init = false;
-            uint _e53 = i;
-            if ((_e53 < 24u)) {
-            } else {
-                break;
-            }
-            {
-                uint _e56 = i;
-                if ((_e56 >= count)) {
-                    break;
-                }
-                uint _e60 = i;
-                float4 pl = u.clipPlanes[(base + _e60)];
-                if (((dot(pl.xy, in_.fragPos) + pl.z) < 0.0)) {
-                    discard;
-                }
-            }
-        }
     }
     float4 t = tex.Sample(samp, in_.uv);
-    float _e80 = u.hasMatrix;
-    if ((_e80 > 0.5)) {
+    float _e47 = u.hasMatrix;
+    if ((_e47 > 0.5)) {
         float invA = (1.0 / max(t.w, 0.0001));
         float3 straightRGB = ((t.w > 0.0001) ? (t.xyz * invA) : (0.0).xxx);
         float4 straight = float4(straightRGB, t.w);
-        const float4 _e98 = applyColorMatrix(straight);
-        float4 filtered = (_e98 * float4(t.w, t.w, t.w, 1.0));
+        const float4 _e65 = applyColorMatrix(straight);
+        float4 filtered = (_e65 * float4(t.w, t.w, t.w, 1.0));
         return (filtered * in_.color);
     }
     float3 m = t.xyz;
