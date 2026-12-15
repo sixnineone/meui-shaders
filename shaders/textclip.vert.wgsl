@@ -14,6 +14,7 @@ struct VsIn {
     @location(2) color: vec4f,
     @location(3) clipMin: vec2f,
     @location(4) clipMax: vec2f,
+    @location(5) clipRange: vec2f,
 };
 
 struct VsOut {
@@ -23,6 +24,7 @@ struct VsOut {
     @location(2) clipMin: vec2f,
     @location(3) clipMax: vec2f,
     @location(4) fragPos: vec2f,
+    @location(5) clipRange: vec2f,
 };
 
 @vertex
@@ -32,6 +34,7 @@ fn vs_main(in: VsIn) -> VsOut {
     out.color = in.color;
     out.clipMin = in.clipMin;
     out.clipMax = in.clipMax;
+    out.clipRange = in.clipRange;
     out.fragPos = vec2f(in.pos.x, u.screenSize.y - in.pos.y);
     let ndc = in.pos / u.screenSize;
     out.position = vec4f(ndc.x * 2.0 - 1.0, 1.0 - ndc.y * 2.0, 0.0, 1.0);
